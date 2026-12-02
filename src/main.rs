@@ -1,37 +1,31 @@
 use std::{
+    cmp::Ordering,
     fs::File,
     io::{BufRead, BufReader},
 };
 
 use itertools::Itertools;
 
-fn three_least_common_ids_multiplied_together(ids: Vec<i32>) -> i32 {
+fn descending(a: &usize, b: &usize) -> Ordering {
+    Ord::cmp(a, b)
+}
+
+fn ascending(a: &usize, b: &usize) -> Ordering {
+    descending(a, b).reverse()
+}
+
+fn product_of_top_three_ids<T: FnMut(&usize, &usize) -> Ordering>(
+    ids: Vec<i32>,
+    mut sortfn: T,
+) -> i32 {
     ids.into_iter()
-        // Get the three most common
         .sorted()
         .chunk_by(|&value| value)
         .into_iter()
-        .map(|(k, g)| (k, g.collect::<Vec<_>>().len()))
-        .sorted_by(|(_a_key, a_size), (_b_key, b_size)| Ord::cmp(a_size, b_size))
+        .map(|(key, group)| (key, group.collect::<Vec<_>>().len()))
+        .sorted_by(|(_, a), (_, b)| sortfn(a, b))
+        .map(|(key, _)| key)
         .take(3)
-        // Just get the number
-        .map(|(a_key, _a_size)| a_key)
-        // Multiply them all together
-        .product()
-}
-
-fn three_most_common_ids_multiplied_together(ids: Vec<i32>) -> i32 {
-    ids.into_iter()
-        // Get the three most common
-        .sorted()
-        .chunk_by(|&x| x)
-        .into_iter()
-        .map(|(k, g)| (k, g.collect::<Vec<_>>().len()))
-        .sorted_by(|(_a_key, a_size), (_b_key, b_size)| Ord::cmp(a_size, b_size).reverse())
-        .take(3)
-        // Just get the number
-        .map(|(a_key, _a_size)| a_key)
-        // Multiply them all together
         .product()
 }
 
@@ -52,13 +46,17 @@ fn main() {
 
     println!(
         "answer 1:\n{:?}\n",
-        three_most_common_ids_multiplied_together(input.clone())
+        product_of_top_three_ids(input.clone(), descending)
     );
 
     println!(
         "answer 2:\n{:?}\n",
-        three_least_common_ids_multiplied_together(input.clone())
+        product_of_top_three_ids(input.clone(), ascending)
     );
+
+    println!("answer 3:\n{:?}\n", "incomplete");
+
+    println!("answer 4:\n{:?}\n", "incomplete");
 }
 
 #[cfg(test)]
@@ -73,17 +71,11 @@ mod tests {
 
     #[test]
     fn multiplies_three_most_common_example_ids() {
-        assert_eq!(
-            three_most_common_ids_multiplied_together(example_ids()),
-            186276
-        );
+        assert_eq!(product_of_top_three_ids(example_ids(), ascending), 186276);
     }
 
     #[test]
     fn multiplies_three_least_common_example_ids() {
-        assert_eq!(
-            three_least_common_ids_multiplied_together(example_ids()),
-            193050
-        );
+        assert_eq!(product_of_top_three_ids(example_ids(), descending), 193050);
     }
 }
