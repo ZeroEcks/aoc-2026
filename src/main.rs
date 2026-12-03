@@ -200,13 +200,6 @@ fn how_many_squares_is_this_rot(y: usize, x: usize, map: Vec<Vec<char>>) -> usiz
                 .and_then(|line| line.get(another_last_x - steps_right))
                 .is_some_and(|letter| letter == &'#');
 
-            println!(
-                "candidate: {:?}, found {} at {}, {}",
-                ((another_last_x, another_last_y), (steps_down, steps_right)),
-                is_there_a_bottom_left,
-                another_last_y - steps_down,
-                another_last_x - steps_right,
-            );
             if is_there_a_bottom_left && is_there_a_bottom_right {
                 count = count + 1;
             }
@@ -234,7 +227,6 @@ fn how_many_to_check(
             }
         }
     }
-    println!("candidates {:?}", candidates);
     candidates
 }
 
